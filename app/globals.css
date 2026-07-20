@@ -20,11 +20,11 @@ body {
 /* ───── Estilos de la Calculadora (/app) ───── */
 .calc-bg {
   min-height: 100vh;
-  color: #3d2530;
+  color: #102A54;
   background:
-    radial-gradient(60rem 40rem at 110% -10%, rgba(244, 113, 158, 0.14), transparent 60%),
-    radial-gradient(50rem 35rem at -20% 110%, rgba(234, 76, 125, 0.1), transparent 60%),
-    #fdf9f6;
+    radial-gradient(60rem 40rem at 110% -10%, rgba(30, 75, 143, 0.12), transparent 60%),
+    radial-gradient(50rem 35rem at -20% 110%, rgba(43, 92, 166, 0.10), transparent 60%),
+    #FCFAF6;
 }
 .calc-bg input[type="number"] { -moz-appearance: textfield; }
 .calc-bg input[type="number"]::-webkit-outer-spin-button,
@@ -34,7 +34,7 @@ body {
 .animate-in-1 { animation-delay: 0.06s; }
 .animate-in-2 { animation-delay: 0.12s; }
 .animate-in-3 { animation-delay: 0.18s; }
-.shadow-soft { box-shadow: 0 8px 30px -12px rgba(217, 42, 94, 0.25); }
+.shadow-soft { box-shadow: 0 8px 30px -12px rgba(30, 75, 143, 0.22); }
 
 @keyframes calcFadeUp {
   from { opacity: 0; transform: translateY(10px); }
@@ -43,18 +43,18 @@ body {
 
 .calc-bg input[type="range"] {
   -webkit-appearance: none; appearance: none;
-  height: 6px; border-radius: 9999px; background: #fbcfe0; outline: none;
+  height: 6px; border-radius: 9999px; background: #DCE7F4; outline: none;
 }
 .calc-bg input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none; appearance: none;
   width: 22px; height: 22px; border-radius: 9999px;
-  background: #d92a5e; border: 3px solid #fff;
-  box-shadow: 0 2px 8px rgba(217, 42, 94, 0.4); cursor: pointer;
+  background: #1E4B8F; border: 3px solid #fff;
+  box-shadow: 0 2px 8px rgba(30, 75, 143, 0.4); cursor: pointer;
 }
 .calc-bg input[type="range"]::-moz-range-thumb {
   width: 22px; height: 22px; border-radius: 9999px;
-  background: #d92a5e; border: 3px solid #fff;
-  box-shadow: 0 2px 8px rgba(217, 42, 94, 0.4); cursor: pointer;
+  background: #1E4B8F; border: 3px solid #fff;
+  box-shadow: 0 2px 8px rgba(30, 75, 143, 0.4); cursor: pointer;
 }
 
 @media print {

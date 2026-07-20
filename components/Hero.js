@@ -62,7 +62,7 @@ export default function Hero() {
           <a
             href="#final-cta-section"
             onClick={scrollToCta}
-            className="inline-block bg-brand-orange hover:brightness-110 hover:shadow-2xl text-white font-bold text-[17px] md:text-[19px] px-8 py-4 md:px-10 md:py-5 rounded-xl shadow-xl border-b-4 border-[#b8551d] transition-all duration-300 transform hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
+            className="inline-block bg-brand-orange hover:brightness-110 hover:shadow-2xl text-white font-bold text-[17px] md:text-[19px] px-8 py-4 md:px-10 md:py-5 rounded-xl shadow-xl border-b-4 border-[#C0563F] transition-all duration-300 transform hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
           >
             {hero.cta}
           </a>

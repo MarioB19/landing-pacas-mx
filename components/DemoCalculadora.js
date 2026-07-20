@@ -141,7 +141,7 @@ export default function DemoCalculadora() {
               <p className="text-[15px] text-brand-cream/85 mb-1">
                 Con precios por categoría, tu paca te puede dejar:
               </p>
-              <p className="text-5.5xl md:text-6xl font-black text-brand-orange mb-5 tracking-tight drop-shadow-[0_2px_8px_rgba(232,116,47,0.25)]">
+              <p className="text-5.5xl md:text-6xl font-black text-brand-orange mb-5 tracking-tight drop-shadow-[0_2px_8px_rgba(235,122,100,0.25)]">
                 {tieneDatos ? formatoMXN(resultado.gananciaSistema) : "$—"}
               </p>
 
@@ -188,7 +188,7 @@ export default function DemoCalculadora() {
           <a
             href={checkoutUrl}
             onClick={handleBeginCheckout}
-            className="inline-flex items-center justify-center gap-2 bg-brand-orange hover:brightness-110 text-white font-bold text-[17px] md:text-[19px] px-10 py-5 rounded-xl shadow-xl transition-all duration-300 transform hover:scale-[1.03] active:scale-[0.98] cursor-pointer border-b-4 border-[#b8551d] hover:shadow-2xl"
+            className="inline-flex items-center justify-center gap-2 bg-brand-orange hover:brightness-110 text-white font-bold text-[17px] md:text-[19px] px-10 py-5 rounded-xl shadow-xl transition-all duration-300 transform hover:scale-[1.03] active:scale-[0.98] cursor-pointer border-b-4 border-[#C0563F] hover:shadow-2xl"
           >
             {demo.ctaResultado} <ArrowRight className="w-5 h-5" />
           </a>

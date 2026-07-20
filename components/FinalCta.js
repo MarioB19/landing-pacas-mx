@@ -77,10 +77,10 @@ export default function FinalCta() {
   return (
     <section
       id="final-cta-section"
-      className="w-full bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-brand-mint/60 via-[#FAF1F4] to-brand-mint/30 py-16 md:py-24 px-4 md:px-6 font-sans text-center flex flex-col items-center"
+      className="w-full bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-brand-mint/60 via-[#EEF2F9] to-brand-mint/30 py-16 md:py-24 px-4 md:px-6 font-sans text-center flex flex-col items-center"
     >
       <div className="max-w-4xl mx-auto w-full flex flex-col items-center">
-        <div className="bg-[#F7DCE6] w-20 h-20 rounded-full flex items-center justify-center mb-6 shadow-sm hover:scale-105 transition-transform duration-300">
+        <div className="bg-[#DCE6F5] w-20 h-20 rounded-full flex items-center justify-center mb-6 shadow-sm hover:scale-105 transition-transform duration-300">
           <ShieldCheck className="w-10 h-10 text-brand-green" strokeWidth={2} />
         </div>
 
@@ -107,7 +107,7 @@ export default function FinalCta() {
             {finalCta.regularPriceLabel}{" "}
             <span className="line-through">{finalCta.regularPrice}</span>
           </p>
-          <p className="text-6.5xl md:text-7.5xl font-black text-brand-green mb-3 tracking-tighter drop-shadow-[0_2px_10px_rgba(193,59,99,0.15)]">
+          <p className="text-6.5xl md:text-7.5xl font-black text-brand-green mb-3 tracking-tighter drop-shadow-[0_2px_10px_rgba(30,75,143,0.15)]">
             {finalCta.offerPrice}
           </p>
           <p className="text-[14px] md:text-[15px] font-medium text-gray-500">
@@ -132,7 +132,7 @@ export default function FinalCta() {
         <a
           href={checkoutUrl}
           onClick={handleBeginCheckout}
-          className="inline-block bg-brand-orange hover:brightness-110 hover:shadow-2xl text-white font-bold py-6 md:py-8 px-6 md:px-12 rounded-xl shadow-xl text-[18px] md:text-[22px] w-full md:w-auto mx-auto h-auto whitespace-normal leading-snug border-b-4 border-[#b8551d] transition-all duration-300 transform hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
+          className="inline-block bg-brand-orange hover:brightness-110 hover:shadow-2xl text-white font-bold py-6 md:py-8 px-6 md:px-12 rounded-xl shadow-xl text-[18px] md:text-[22px] w-full md:w-auto mx-auto h-auto whitespace-normal leading-snug border-b-4 border-[#C0563F] transition-all duration-300 transform hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
         >
           {finalCta.button}
         </a>

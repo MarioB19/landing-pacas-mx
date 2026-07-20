@@ -78,7 +78,7 @@ export default function CarouselSection() {
         <a
           href="#final-cta-section"
           onClick={scrollToCta}
-          className="inline-block mt-10 bg-brand-orange hover:brightness-110 hover:-translate-y-0.5 text-white font-bold text-[17px] px-9 py-4 rounded-xl shadow-lg border-b-4 border-[#b8551d] transition cursor-pointer"
+          className="inline-block mt-10 bg-brand-orange hover:brightness-110 hover:-translate-y-0.5 text-white font-bold text-[17px] px-9 py-4 rounded-xl shadow-lg border-b-4 border-[#C0563F] transition cursor-pointer"
         >
           {carouselSection.button}
         </a>

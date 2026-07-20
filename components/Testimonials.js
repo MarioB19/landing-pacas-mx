@@ -11,7 +11,7 @@ function Stars({ rating = 5 }) {
           key={i}
           className={
             i <= rating
-              ? "w-4 h-4 fill-brand-orange text-brand-orange"
+              ? "w-4 h-4 fill-brand-gold text-brand-gold"
               : "w-4 h-4 text-gray-300"
           }
         />
@@ -38,7 +38,7 @@ export default function Testimonials() {
         <div className="flex items-center justify-center gap-3 mb-12">
           <div className="flex gap-0.5">
             {[1, 2, 3, 4, 5].map((i) => (
-              <Star key={i} className="w-5 h-5 fill-brand-orange text-brand-orange" />
+              <Star key={i} className="w-5 h-5 fill-brand-gold text-brand-gold" />
             ))}
           </div>
           <span className="text-[15px] font-bold text-brand-greenDark">

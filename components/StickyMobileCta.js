@@ -69,7 +69,7 @@ export default function StickyMobileCta() {
         <a
           href={checkoutUrl}
           onClick={handleBeginCheckout}
-          className="flex-1 text-center bg-brand-orange hover:brightness-110 text-white font-bold text-[16px] px-4 py-3.5 rounded-xl shadow-lg border-b-4 border-[#b8551d] transition cursor-pointer"
+          className="flex-1 text-center bg-brand-orange hover:brightness-110 text-white font-bold text-[16px] px-4 py-3.5 rounded-xl shadow-lg border-b-4 border-[#C0563F] transition cursor-pointer"
         >
           Quiero mis precios
         </a>
