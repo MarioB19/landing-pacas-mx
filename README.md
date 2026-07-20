@@ -1,23 +1,37 @@
-# Landing — Postres para Vender desde Casa (es / MX)
+# Landing — Paca Rentable (es / MX)
 
-Landing de venta del pack "Postres para Vender desde Casa" ($249 MXN). Arquitectura
-Inovaris estándar (Next.js App Router, JS, Tailwind, copy en `lib/copy.js`).
-Clonada de `landing-recetario-es` el 04-jul-2026.
+Landing page de venta para el sistema digital **"Paca Rentable / Calculadora de Paca"** ($129 MXN).
+Arquitectura Inovaris estándar (Next.js App Router, JS, Tailwind, copy en `lib/copy.js`).
 
-## Pendientes antes de deploy
-1. **`BASE_CHECKOUT_URL` (x2: `components/FinalCta.js` y `components/Closing.js`)** —
-   URL real de Hotmart (F6, Brandon). Hoy: placeholder `PENDIENTE_CHECKOUT_POSTRES`.
-2. **`PIXEL_ID` (`components/FacebookPixel.js`)** — crear pixel "Postres MX" (F7).
-   Hoy: placeholder `PENDIENTE_PIXEL_ID_POSTRES_MX`.
-3. **Imágenes .webp** — hoy quedan las del recetario como relleno de build.
-   Reemplazar: `hero-mockup.webp`, `celular-receta.webp`, `flat-lay.webp`,
-   `portada.webp`, `carousel/img-1..3.webp` (prompts en
-   `Creativos — Postres MX — 2026-07-04.md`, sección landing). Convertir a webp.
+## 🔘 Regla Crítica de CTAs y Tracking (Meta Pixel)
 
-## Novedades vs recetario
-- `InitiateCheckout` de Meta Pixel se dispara en el clic de ambos CTAs
-  (FinalCta y Closing) además del `begin_checkout` al dataLayer — compuerta Etapa 0.5.
-- Precio único $249 MXN, sin nota de USD (Hotmart cobra en MXN).
+> [!IMPORTANT]
+> **UN SOLO CTA abre el checkout y dispara `InitiateCheckout` (IC): el de la oferta completa.**
+>
+> Todos los demás botones de la landing (Hero, Carrusel, DemoCalculadora, Closing, StickyMobileCta) deben hacer **scroll suave** hacia la sección de la oferta completa (`#final-cta-section`), y **NO** enlazar directamente al checkout ni disparar eventos de pixel de tipo `InitiateCheckout` o `begin_checkout`.
 
-## Deploy previsto
-GitHub (repo `landing-postres-es`) → Netlify → CNAME `postres.inovaris.online`.
+### ¿Por qué?
+1. **Señal limpia del Pixel:** Si múltiples botones disparan `InitiateCheckout`, Meta optimiza la pauta hacia usuarios que solo hacen clic por curiosidad en secciones tempranas sin ver la oferta (precio, bundle, garantía). Al limitar el evento al CTA de la oferta completa, aseguramos que cada `InitiateCheckout` sea de un usuario con intención de compra real, mejorando el costo por adquisición (CPA) y la entrega.
+2. **Coherencia del embudo:** El usuario llega al checkout propio habiendo visto la propuesta de valor y la oferta completa en lugar de saltarse la información clave.
+
+### Implementación Técnica
+- **Checkout CTA (`components/FinalCta.js`):**
+  - ID de la sección: `id="final-cta-section"`.
+  - Enlace al checkout: `href={checkoutUrl}`.
+  - Evento de analíticas: `onClick={handleBeginCheckout}` (registra `InitiateCheckout` en Meta Pixel y `begin_checkout` en GTM/DataLayer).
+- **CTAs Secundarios (Hero, DemoCalculadora, StickyMobileCta, CarouselSection, Closing):**
+  - Enlace: `href="#final-cta-section"`.
+  - Acción: `onClick={scrollToOffer}` (hace `e.preventDefault()` y `scrollIntoView({ behavior: "smooth" })`). No cargan scripts de analíticas ni abren URLs externas.
+
+---
+
+## ⚙️ Configuración Actual
+
+1. **Meta Pixel (`components/FacebookPixel.js`):**
+   - Pixel ID: `2917280508633784` (Pixel "Postres MX" reusado por límite de pixeles en la cuenta publicitaria y para aprovechar audiencias previas).
+   - Parche deduplicador de `PageView` instalado para evitar dobles registros.
+2. **Checkout URL (`components/FinalCta.js`):**
+   - URL base: `https://plataforma.inovaris.online/checkout/pacas-mx`.
+   - Lee parámetros `src` y `fbclid` del query string o `localStorage` para preservar la atribución de venta.
+3. **Deploy:**
+   - Repositorio GitHub: `landing-pacas-es` → Netlify → CNAME `pacas.inovaris.online`.

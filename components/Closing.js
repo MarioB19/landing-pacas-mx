@@ -1,68 +1,19 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { copy } from "@/lib/copy";
 
-// Misma lógica de checkout que FinalCta. Checkout propio (plataforma Inovaris + Stripe), alta 06-jul.
-const BASE_CHECKOUT_URL = "https://plataforma.inovaris.online/checkout/pacas-mx";
-
+// CTA SECUNDARIO — NO abre checkout ni dispara InitiateCheckout.
+// Regla (2026-07-19): el ÚNICO botón que va a checkout y dispara IC es FinalCta (#final-cta-section),
+// el que muestra la oferta completa. Los demás CTAs solo hacen scroll a esa sección para no
+// duplicar el evento InitiateCheckout ni ensuciar la señal del pixel. Ver [[Publicación y Pauta]].
 export default function Closing() {
-  const [checkoutUrl, setCheckoutUrl] = useState(BASE_CHECKOUT_URL);
   const { closing } = copy;
 
-  useEffect(() => {
-    try {
-      if (typeof window !== "undefined") {
-        const params = new URLSearchParams(window.location.search);
-        let src = params.get("src");
-        let fbclid = params.get("fbclid");
-
-        if (!src) src = localStorage.getItem("hotmart_src");
-        if (!fbclid) fbclid = localStorage.getItem("hotmart_fbclid");
-
-        if (src || fbclid) {
-          const urlObj = new URL(BASE_CHECKOUT_URL);
-          if (src) urlObj.searchParams.set("src", src);
-          if (fbclid) urlObj.searchParams.set("fbclid", fbclid);
-          setCheckoutUrl(urlObj.toString());
-        }
-      }
-    } catch (error) {
-      console.error("Error construyendo URL:", error);
-    }
-  }, []);
-
-  const handleBeginCheckout = () => {
-    try {
-      if (typeof window !== "undefined") {
-        window.dataLayer = window.dataLayer || [];
-        window.dataLayer.push({
-          event: "begin_checkout",
-          value: 129,
-          currency: "MXN",
-          items: [
-            {
-              item_id: "pacas_mx_closing",
-              item_name: "Paca Rentable MX",
-              price: 129,
-            },
-          ],
-        });
-
-        // Meta Pixel: InitiateCheckout en el clic del CTA (compuerta Etapa 0.5)
-        if (typeof window.fbq === "function") {
-          window.fbq("track", "InitiateCheckout", {
-            value: 129,
-            currency: "MXN",
-            content_name: "Paca Rentable MX",
-            content_ids: ["pacas_mx"],
-            content_type: "product",
-          });
-        }
-      }
-    } catch (err) {
-      console.error("[Closing] Error en analytics:", err);
-    }
+  const scrollToOffer = (e) => {
+    e.preventDefault();
+    if (typeof document === "undefined") return;
+    const el = document.getElementById("final-cta-section");
+    if (el) el.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
@@ -76,8 +27,8 @@ export default function Closing() {
           {closing.text}
         </p>
         <a
-          href={checkoutUrl}
-          onClick={handleBeginCheckout}
+          href="#final-cta-section"
+          onClick={scrollToOffer}
           className="inline-block bg-brand-orange hover:brightness-110 hover:shadow-2xl text-white font-bold text-[18px] md:text-[20px] px-9 py-5 rounded-xl shadow-xl border-b-4 border-[#C0563F] transition-all duration-300 transform hover:scale-[1.03] active:scale-[0.98] cursor-pointer"
         >
           {closing.button}

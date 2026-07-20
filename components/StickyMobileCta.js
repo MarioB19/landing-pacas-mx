@@ -2,28 +2,14 @@
 
 import { useState, useEffect } from "react";
 
-// CTA fija en móvil. Mismo checkout y tracking que FinalCta/Closing.
-const BASE_CHECKOUT_URL = "https://plataforma.inovaris.online/checkout/pacas-mx";
-
+// CTA fija en móvil — SECUNDARIO. NO abre checkout ni dispara InitiateCheckout.
+// Regla (2026-07-19): el único CTA que va a checkout y dispara IC es FinalCta (#final-cta-section),
+// el de la oferta completa. Este solo hace scroll a esa sección. Ver [[Publicación y Pauta]].
 export default function StickyMobileCta() {
-  const [checkoutUrl, setCheckoutUrl] = useState(BASE_CHECKOUT_URL);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    try {
-      if (typeof window === "undefined") return;
-      const params = new URLSearchParams(window.location.search);
-      let src = params.get("src") || localStorage.getItem("hotmart_src");
-      let fbclid = params.get("fbclid") || localStorage.getItem("hotmart_fbclid");
-      if (src || fbclid) {
-        const urlObj = new URL(BASE_CHECKOUT_URL);
-        if (src) urlObj.searchParams.set("src", src);
-        if (fbclid) urlObj.searchParams.set("fbclid", fbclid);
-        setCheckoutUrl(urlObj.toString());
-      }
-    } catch (e) {
-      console.error("[StickyCTA] URL checkout:", e);
-    }
+    if (typeof window === "undefined") return;
     // Aparece tras un poco de scroll (no tapa el hero de entrada).
     const onScroll = () => setVisible(window.scrollY > 600);
     onScroll();
@@ -31,28 +17,11 @@ export default function StickyMobileCta() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const handleBeginCheckout = () => {
-    try {
-      if (typeof window === "undefined") return;
-      window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({
-        event: "begin_checkout",
-        value: 129,
-        currency: "MXN",
-        items: [{ item_id: "pacas_mx_sticky", item_name: "Paca Rentable MX", price: 129 }],
-      });
-      if (typeof window.fbq === "function") {
-        window.fbq("track", "InitiateCheckout", {
-          value: 129,
-          currency: "MXN",
-          content_name: "Paca Rentable MX",
-          content_ids: ["pacas_mx"],
-          content_type: "product",
-        });
-      }
-    } catch (e) {
-      console.error("[StickyCTA] analytics:", e);
-    }
+  const scrollToOffer = (e) => {
+    e.preventDefault();
+    if (typeof document === "undefined") return;
+    const el = document.getElementById("final-cta-section");
+    if (el) el.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
@@ -67,8 +36,8 @@ export default function StickyMobileCta() {
           <p className="text-[20px] font-black text-brand-green -mt-0.5">$129 MXN</p>
         </div>
         <a
-          href={checkoutUrl}
-          onClick={handleBeginCheckout}
+          href="#final-cta-section"
+          onClick={scrollToOffer}
           className="flex-1 text-center bg-brand-orange hover:brightness-110 text-white font-bold text-[16px] px-4 py-3.5 rounded-xl shadow-lg border-b-4 border-[#C0563F] transition cursor-pointer"
         >
           Quiero mis precios

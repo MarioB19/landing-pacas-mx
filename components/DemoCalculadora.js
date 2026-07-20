@@ -1,37 +1,18 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { calcularPaca, formatoMXN } from "@/lib/calculo";
 import { copy } from "@/lib/copy";
 import { Sparkles, ArrowRight } from "lucide-react";
 
-// Mismo checkout que FinalCta (plataforma Inovaris + Stripe).
-const BASE_CHECKOUT_URL = "https://plataforma.inovaris.online/checkout/pacas-mx";
-
+// CTA del demo — SECUNDARIO. NO abre checkout ni dispara InitiateCheckout.
+// Regla (2026-07-19): el único CTA que va a checkout y dispara IC es FinalCta (#final-cta-section),
+// el de la oferta completa. Este solo hace scroll a esa sección. Ver [[Publicación y Pauta]].
 export default function DemoCalculadora() {
   const { demo } = copy;
   const [costoPaca, setCostoPaca] = useState("3500");
   const [prendas, setPrendas] = useState("150");
   const [precioActual, setPrecioActual] = useState("");
-  const [checkoutUrl, setCheckoutUrl] = useState(BASE_CHECKOUT_URL);
-
-  // Propaga src/fbclid al checkout (igual que FinalCta) para no perder atribución.
-  useEffect(() => {
-    try {
-      if (typeof window === "undefined") return;
-      const params = new URLSearchParams(window.location.search);
-      let src = params.get("src") || localStorage.getItem("hotmart_src");
-      let fbclid = params.get("fbclid") || localStorage.getItem("hotmart_fbclid");
-      if (src || fbclid) {
-        const urlObj = new URL(BASE_CHECKOUT_URL);
-        if (src) urlObj.searchParams.set("src", src);
-        if (fbclid) urlObj.searchParams.set("fbclid", fbclid);
-        setCheckoutUrl(urlObj.toString());
-      }
-    } catch (e) {
-      console.error("[Demo] URL checkout:", e);
-    }
-  }, []);
 
   const resultado = useMemo(
     () => calcularPaca(Number(costoPaca) || 0, Number(prendas) || 0, Number(precioActual) || 0),
@@ -41,29 +22,12 @@ export default function DemoCalculadora() {
   const tieneDatos = (Number(costoPaca) || 0) > 0 && (Number(prendas) || 0) > 0;
   const muestraComparador = tieneDatos && resultado.dejasIr !== null;
 
-  // InitiateCheckout en el clic del CTA del demo (consistente con FinalCta / Etapa 0.5).
-  const handleBeginCheckout = () => {
-    try {
-      if (typeof window === "undefined") return;
-      window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({
-        event: "begin_checkout",
-        value: 129,
-        currency: "MXN",
-        items: [{ item_id: "pacas_mx_demo", item_name: "Paca Rentable MX", price: 129 }],
-      });
-      if (typeof window.fbq === "function") {
-        window.fbq("track", "InitiateCheckout", {
-          value: 129,
-          currency: "MXN",
-          content_name: "Paca Rentable MX",
-          content_ids: ["pacas_mx"],
-          content_type: "product",
-        });
-      }
-    } catch (e) {
-      console.error("[Demo] analytics:", e);
-    }
+  // Scroll a la oferta completa (NO checkout, NO InitiateCheckout).
+  const scrollToOffer = (e) => {
+    e.preventDefault();
+    if (typeof document === "undefined") return;
+    const el = document.getElementById("final-cta-section");
+    if (el) el.scrollIntoView({ behavior: "smooth" });
   };
 
   const inputClass =
@@ -186,8 +150,8 @@ export default function DemoCalculadora() {
         {/* CTA */}
         <div className="text-center mt-10">
           <a
-            href={checkoutUrl}
-            onClick={handleBeginCheckout}
+            href="#final-cta-section"
+            onClick={scrollToOffer}
             className="inline-flex items-center justify-center gap-2 bg-brand-orange hover:brightness-110 text-white font-bold text-[17px] md:text-[19px] px-10 py-5 rounded-xl shadow-xl transition-all duration-300 transform hover:scale-[1.03] active:scale-[0.98] cursor-pointer border-b-4 border-[#C0563F] hover:shadow-2xl"
           >
             {demo.ctaResultado} <ArrowRight className="w-5 h-5" />
