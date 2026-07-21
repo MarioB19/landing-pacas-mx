@@ -34,44 +34,92 @@ export default function FinalCta() {
     }
   }, []);
 
-  const handleBeginCheckout = () => {
-    try {
-      let priceNum = 0;
-      if (finalCta.offerPrice) {
-        const cleaned = String(finalCta.offerPrice).replace(/[^\d.,]/g, "").replace(",", ".");
-        const parsed = parseFloat(cleaned);
-        if (Number.isFinite(parsed)) priceNum = parsed;
-      }
+  const handleBeginCheckout = (e) => {
+    // Precio numérico para el valor del evento
+    let priceNum = 0;
+    if (finalCta.offerPrice) {
+      const cleaned = String(finalCta.offerPrice).replace(/[^\d.,]/g, "").replace(",", ".");
+      const parsed = parseFloat(cleaned);
+      if (Number.isFinite(parsed)) priceNum = parsed;
+    }
 
-      if (typeof window !== "undefined") {
+    // eventID compartido navegador<>CAPI: cuando exista CAPI server-side, el servidor
+    // manda el MISMO event_id y Meta deduplica (no cuenta doble). Ya queda listo aquí.
+    let eventID = "";
+    try {
+      eventID =
+        typeof window !== "undefined" && window.crypto && window.crypto.randomUUID
+          ? window.crypto.randomUUID()
+          : "ic-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+    } catch (_) {
+      eventID = "ic-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+    }
+
+    // URL final: lleva el event_id al checkout para que la plataforma pueda deduplicar su evento CAPI
+    let destination = checkoutUrl;
+    try {
+      const u = new URL(checkoutUrl);
+      u.searchParams.set("event_id", eventID);
+      destination = u.toString();
+    } catch (_) {
+      /* si falla el parseo, se navega a checkoutUrl tal cual */
+    }
+
+    const fireAnalytics = () => {
+      try {
+        if (typeof window === "undefined") return;
         window.dataLayer = window.dataLayer || [];
         window.dataLayer.push({
           event: "begin_checkout",
           value: priceNum,
           currency: "MXN",
+          event_id: eventID,
           items: [
-            {
-              item_id: "pacas_mx_cta",
-              item_name: "Paca Rentable MX",
-              price: priceNum,
-            },
+            { item_id: "pacas_mx_cta", item_name: "Paca Rentable MX", price: priceNum },
           ],
         });
 
-        // Meta Pixel: InitiateCheckout en el clic del CTA (compuerta Etapa 0.5)
+        // Meta Pixel: InitiateCheckout con eventID (compuerta Etapa 0.5)
         if (typeof window.fbq === "function") {
-          window.fbq("track", "InitiateCheckout", {
-            value: priceNum,
-            currency: "MXN",
-            content_name: "Paca Rentable MX",
-            content_ids: ["pacas_mx"],
-            content_type: "product",
-          });
+          window.fbq(
+            "track",
+            "InitiateCheckout",
+            {
+              value: priceNum,
+              currency: "MXN",
+              content_name: "Paca Rentable MX",
+              content_ids: ["pacas_mx"],
+              content_type: "product",
+            },
+            { eventID }
+          );
         }
+      } catch (err) {
+        console.error("[FinalCTA] Error en analytics:", err);
       }
-    } catch (err) {
-      console.error("[FinalCTA] Error en analytics:", err);
+    };
+
+    // Clic con modificador o botón central (abrir en pestaña nueva): dispara best-effort y
+    // deja el comportamiento nativo del navegador; NO secuestra la navegación.
+    const modified =
+      e && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1);
+    if (modified) {
+      fireAnalytics();
+      return;
     }
+
+    // Clic normal: frenar la navegación instantánea para que el beacon del pixel alcance
+    // a salir, disparar el evento, y luego navegar (siempre, aunque algo falle).
+    if (e && typeof e.preventDefault === "function") e.preventDefault();
+    fireAnalytics();
+
+    let navigated = false;
+    const go = () => {
+      if (navigated) return;
+      navigated = true;
+      window.location.href = destination;
+    };
+    setTimeout(go, 300); // ~300ms: imperceptible y suficiente para que el evento se envíe
   };
 
   return (

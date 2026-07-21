@@ -2,8 +2,9 @@
 
 import Script from "next/script";
 
-// Pixel "Postres MX" — creado 04-jul-2026 a nivel Business Inovaris via Graph API.
-const PIXEL_ID = "2917280508633784"; // Pixel «Postres MX» REUSADO (decisión F7 12-jul: límite de pixeles en la cuenta + historial IC con la misma audiencia). Segmentar métricas por campaña/UTM.
+// Pixel DEDICADO «Pacas MX» — verificado en Graph API 2026-07-20 (name="Pacas MX").
+// NO es el de Postres MX (ese es 4306140466264488, otro ID). Comentario corregido tras auditoría.
+const PIXEL_ID = "2917280508633784"; // «Pacas MX» — mismo pixel en campaña, landing y checkout. Segmentar métricas por campaña/UTM.
 
 export default function FacebookPixel() {
   return (
